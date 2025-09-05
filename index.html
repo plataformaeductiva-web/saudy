@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carta Romántica Interactiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #ff9aa2;
+      --bg2: #fad0c4;
+      --paper: #fffaf0;
+      --envelope: #ff6b6b;
+      --envelope-front: #ff7b7b;
+      --shadow: rgba(0,0,0,.18);
+      --text: #492a2a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: 'Quicksand', sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: relative;
+      width: min(520px, 92vw);
+      height: min(420px, 75vh);
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 5 / 3.6;
+      background: var(--envelope-front);
+      border-radius: 18px;
+      border: 2px solid rgba(0,0,0,.06);
+      box-shadow: 0 12px 26px var(--shadow);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform .9s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .flap {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: top center;
+      background: linear-gradient(#ff8c8c, #ff6b6b);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      transition: transform .9s cubic-bezier(.2,.8,.2,1);
+      z-index: 3;
+    }
+
+    .front {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 46%, rgba(255,255,255,.55) 46.5%, transparent 47%),
+        linear-gradient(225deg, transparent 46%, rgba(255,255,255,.55) 46.5%, transparent 47%),
+        linear-gradient(to bottom right, #ff8c8c, var(--envelope));
+      border-radius: 18px;
+      z-index: 1;
+    }
+
+    .seal {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff8a8a, #ff4d6d);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.15), 0 4px 10px rgba(0,0,0,.15);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 28px;
+      z-index: 4;
+      transition: transform .6s ease;
+    }
+
+    .paper {
+      position: absolute;
+      left: 50%;
+      top: 60%;
+      transform: translate(-50%, -50%) translateZ(-2px);
+      width: calc(100% - 36px);
+      height: calc(100% - 36px);
+      background: var(--paper);
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+      padding: 22px 26px;
+      overflow: hidden;
+      z-index: 2;
+      transition: transform 1s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .message {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      line-height: 1.35;
+      padding: .5rem;
+    }
+
+    .message h2 {
+      margin: 0 0 .5rem 0;
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(28px, 5.2vw, 44px);
+      font-weight: 400;
+    }
+
+    .message p {
+      margin: .3rem 0;
+      font-size: clamp(14px, 2.8vw, 18px);
+    }
+
+    .envelope.open .flap { transform: rotateX(-155deg); }
+    .envelope.open .paper { transform: translate(-50%, -76%) translateZ(10px); }
+    .envelope.open .seal { transform: translate(-50%, -50%) scale(.88) rotate(-8deg); }
+
+    /* Corazones animados */
+    .hearts {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      transform: rotate(45deg);
+      animation: floatUp linear forwards;
+      opacity: .9;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: currentColor;
+      border-radius: 50%;
+      top: -6px;
+      left: 0;
+    }
+    .heart::after { left: -6px; top: 0; }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-120vh) rotate(45deg) scale(1.2);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <button id="envelopeBtn" class="envelope">
+      <div class="flap"></div>
+      <div class="paper">
+        <div class="message">
+          <h2>Para Saudy Sorto</h2>
+          <p>Saudy, en tus ojos encontré mi destino y en tu sonrisa la razón de mi felicidad. Me encantaría tener la dicha de conocerte más y, con el tiempo, poder construir algo especial contigo. Esta carta te la manda quien siempre admira la dulzura de tu mirada… el de las pestañas lindas</p>
+        </div>
+      </div>
+      <div class="front"></div>
+      <div class="seal">❤</div>
+    </button>
+  </div>
+
+  <div id="hearts" class="hearts"></div>
+
+  <script>
+    const btn = document.getElementById('envelopeBtn');
+    const heartsLayer = document.getElementById('hearts');
+
+    btn.addEventListener('click', () => {
+      const isOpen = btn.classList.toggle('open');
+      if (isOpen) burstHearts();
+    });
+
+    function burstHearts() {
+      const count = 30;
+      const duration = 2200;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'heart';
+        const palette = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffc2d1', '#fcd5ce'];
+        el.style.color = palette[Math.floor(Math.random() * palette.length)];
+        const startX = Math.random() * w;
+        const size = 10 + Math.random() * 18;
+        const delay = Math.random() * 220;
+        el.style.left = startX + 'px';
+        el.style.bottom = '-20px';
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.animationDuration = (1200 + Math.random() * 1600) + 'ms';
+        el.style.animationDelay = delay + 'ms';
+        heartsLayer.appendChild(el);
+        setTimeout(() => el.remove(), duration + 1200);
+      }
+    }
+  </script>
+</body>
+</html>
